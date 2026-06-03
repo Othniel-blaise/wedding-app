@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> — Invitations Mariage</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #faf8f5;
+      --surface: #ffffff;
+      --border:  #e8e0d5;
+      --gold:    #c9a84c;
+      --gold-dk: #a07830;
+      --text:    #2c2c2c;
+      --muted:   #6b6b6b;
+      --green:   #2d6a4f;
+      --red:     #c0392b;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a { color: var(--gold-dk); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .btn {
+      display: inline-block;
+      padding: .55rem 1.4rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: .95rem;
+      font-weight: 600;
+      transition: opacity .15s;
+    }
+    .btn:hover { opacity: .88; }
+    .btn-primary { background: var(--gold); color: #fff; }
+    .btn-outline  { background: transparent; border: 1.5px solid var(--gold); color: var(--gold-dk); }
+    .btn-danger   { background: var(--red); color: #fff; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .alert {
+      padding: .75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: .9rem;
+    }
+    .alert-error { background: #fdecea; color: var(--red); border: 1px solid #f5c6c2; }
+
+    nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    nav .brand { font-size: 1.1rem; font-weight: 700; color: var(--gold-dk); letter-spacing: .03em; }
+    nav .nav-right { display: flex; align-items: center; gap: 1rem; font-size: .9rem; color: var(--muted); }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      text-align: center;
+    }
+    .stat-card .number { font-size: 2rem; font-weight: 700; color: var(--gold-dk); }
+    .stat-card .label  { font-size: .8rem; color: var(--muted); margin-top: .25rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    .badge {
+      display: inline-block;
+      padding: .2rem .65rem;
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+    .badge-ok      { background: #d4edda; color: var(--green); }
+    .badge-pending { background: #fff3cd; color: #856404; }
+    .badge-error   { background: #fdecea; color: var(--red); }
+  </style>
+</head>
+<body>

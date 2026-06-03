@@ -1,0 +1,112 @@
+<%- include('../partials/head', { title: 'Paramètres' }) %>
+
+<nav>
+  <span class="brand">💍 Invitations Mariage</span>
+  <div class="nav-right">
+    <a href="/admin">Dashboard</a>
+    <a href="/admin/guests">Inscrits</a>
+    <span style="color:#ccc;">|</span>
+    <span>Connecté : <strong><%= admin %></strong></span>
+    <form method="POST" action="/logout" style="margin:0;">
+      <button type="submit" class="btn btn-outline" style="padding:.3rem .9rem;font-size:.85rem;">Déconnexion</button>
+    </form>
+  </div>
+</nav>
+
+<div class="container" style="max-width:560px;">
+
+  <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:.35rem;">Paramètres</h2>
+  <p style="font-size:.87rem;color:#6b6b6b;margin-bottom:1.75rem;">
+    Les prénoms saisis apparaissent dans la bannière de la carte PDF et dans les messages WhatsApp.
+  </p>
+
+  <% if (saved) { %>
+  <div class="alert" style="background:#d4edda;color:#155724;border:1px solid #b8dfc7;">
+    Paramètres enregistrés avec succès.
+  </div>
+  <% } %>
+
+  <div class="card">
+
+    <%# Aperçu bannière %>
+    <div style="margin-bottom:1.5rem;">
+      <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.65rem;">
+        Aperçu bannière carte PDF
+      </p>
+      <div id="banner-preview" style="
+        background:#a07830;border-radius:8px;padding:14px 0 10px;text-align:center;
+        font-family:'Segoe UI',sans-serif;user-select:none;
+      ">
+        <div style="font-size:9px;letter-spacing:3px;color:#f0d89a;margin-bottom:4px;">CARTE D'INVITATION</div>
+        <div id="preview-names" style="font-size:20px;font-weight:700;color:#fff;line-height:1.15;min-height:26px;">
+          <%= (settings.groom_name && settings.bride_name)
+            ? settings.groom_name + ' & ' + settings.bride_name
+            : 'MARIAGE' %>
+        </div>
+        <% if (settings.groom_name && settings.bride_name) { %>
+        <div style="font-size:8px;letter-spacing:3px;color:#f0d89a;margin-top:3px;">MARIAGE</div>
+        <% } %>
+        <div style="font-size:7px;color:#f0d89a;margin-top:6px;">Personnelle • Non cessible</div>
+      </div>
+    </div>
+
+    <form method="POST" action="/admin/settings">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+        <div>
+          <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">
+            Prénom du marié
+          </label>
+          <input
+            type="text"
+            name="groom_name"
+            id="groom_name"
+            value="<%= settings.groom_name %>"
+            placeholder="Ex : Mamoud"
+            style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
+            oninput="updatePreview()"
+          >
+        </div>
+        <div>
+          <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">
+            Prénom de la mariée
+          </label>
+          <input
+            type="text"
+            name="bride_name"
+            id="bride_name"
+            value="<%= settings.bride_name %>"
+            placeholder="Ex : Fatima"
+            style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
+            oninput="updatePreview()"
+          >
+        </div>
+      </div>
+
+      <div style="background:#fdf8f0;border:1px solid #e8e0d5;border-radius:7px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:.83rem;color:#6b6b6b;line-height:1.55;">
+        <strong style="color:#a07830;">Aperçu message WhatsApp :</strong><br>
+        <span id="wa-preview">
+          <%= (settings.groom_name && settings.bride_name)
+            ? 'Vous etes cordialement invite(e) au mariage de ' + settings.groom_name + ' & ' + settings.bride_name + ' !'
+            : 'Votre invitation est prete.' %>
+        </span>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Enregistrer</button>
+    </form>
+  </div>
+</div>
+
+<script>
+function updatePreview() {
+  const g = document.getElementById('groom_name').value.trim();
+  const b = document.getElementById('bride_name').value.trim();
+  document.getElementById('preview-names').textContent = (g && b) ? `${g} & ${b}` : 'MARIAGE';
+  document.getElementById('wa-preview').textContent = (g && b)
+    ? `Vous etes cordialement invite(e) au mariage de ${g} & ${b} !`
+    : 'Votre invitation est prete.';
+}
+</script>
+
+</body>
+</html>

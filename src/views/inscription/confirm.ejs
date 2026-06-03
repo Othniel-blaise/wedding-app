@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription confirmée — Mariage</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #fdf8f0 0%, #f5ede0 100%);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(0,0,0,.08);
+      padding: 2.5rem 2rem; width: 100%; max-width: 460px;
+      text-align: center;
+    }
+    h1 { font-size: 1.6rem; font-weight: 700; color: #a07830; margin-bottom: .4rem; }
+    .name { font-size: 1.15rem; font-weight: 600; margin: 1rem 0 .4rem; color: #2c2c2c; }
+    .side {
+      display: inline-block; padding: .3rem 1rem;
+      background: #fdf3dc; color: #a07830;
+      border-radius: 20px; font-size: .85rem; font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+    .info-box {
+      background: #faf8f5; border: 1px solid #e8e0d5;
+      border-radius: 10px; padding: 1.25rem;
+      font-size: .9rem; color: #555; line-height: 1.6;
+      margin-bottom: 1.25rem; text-align: left;
+    }
+    .btn-download {
+      display: block; width: 100%;
+      padding: .85rem 1rem;
+      background: #c9a84c; color: #fff;
+      border-radius: 10px; border: none;
+      font-size: 1rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      transition: opacity .15s; margin-bottom: .75rem;
+    }
+    .btn-download:hover { opacity: .88; }
+    hr { border: none; border-top: 1px solid #e8e0d5; margin: .85rem 0; }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div style="font-size:3rem;margin-bottom:.75rem;">🎉</div>
+  <h1>Inscription confirmée !</h1>
+  <p style="color:#6b6b6b;font-size:.9rem;">Votre présence a bien été enregistrée.</p>
+
+  <p class="name"><%= guest.civility %> <%= guest.first_name %> <%= guest.last_name %></p>
+  <span class="side">Côté <%= guest.family_side === 'marie' ? 'marié' : 'mariée' %></span>
+
+  <a href="/inscription/carte/<%= guest.id %>/<%= pdfToken %>" class="btn-download">
+    Télécharger ma carte d'invitation (PDF)
+  </a>
+
+  <div class="info-box">
+    <strong style="color:#2c2c2c;">Votre carte contient votre QR code personnel</strong><br>
+    Présentez-le à l'entrée le jour J. Il ne peut être scanné qu'une seule fois.
+    <% if (guest.whatsapp || guest.email) { %>
+    <hr>
+    Pensez à vous envoyer le PDF sur
+    <% if (guest.whatsapp && guest.email) { %>
+      WhatsApp (<strong><%= guest.whatsapp %></strong>) ou par e-mail (<strong><%= guest.email %></strong>).
+    <% } else if (guest.whatsapp) { %>
+      WhatsApp (<strong><%= guest.whatsapp %></strong>).
+    <% } else { %>
+      <strong><%= guest.email %></strong>.
+    <% } %>
+    <% } %>
+  </div>
+
+  <p style="font-size:.78rem;color:#bbb;">Réf. #<%= String(guest.id).padStart(4, '0') %></p>
+
+</div>
+</body>
+</html>

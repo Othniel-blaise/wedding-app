@@ -1,0 +1,45 @@
+<%- include('partials/head', { title: 'Connexion' }) %>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;">
+  <div class="card" style="width:100%;max-width:400px;">
+
+    <div style="text-align:center;margin-bottom:1.75rem;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">💍</div>
+      <h1 style="font-size:1.4rem;font-weight:700;color:#a07830;">Espace mariés</h1>
+      <p style="font-size:.85rem;color:#6b6b6b;margin-top:.3rem;">Connexion administration</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form method="POST" action="/login" autocomplete="off">
+      <div style="margin-bottom:1rem;">
+        <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:.35rem;" for="username">
+          Identifiant
+        </label>
+        <input
+          id="username" name="username" type="text"
+          required autofocus autocomplete="username"
+          style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:6px;font-size:.95rem;outline:none;"
+        >
+      </div>
+
+      <div style="margin-bottom:1.5rem;">
+        <label style="display:block;font-size:.85rem;font-weight:600;margin-bottom:.35rem;" for="password">
+          Mot de passe
+        </label>
+        <input
+          id="password" name="password" type="password"
+          required autocomplete="current-password"
+          style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:6px;font-size:.95rem;outline:none;"
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Se connecter</button>
+    </form>
+
+  </div>
+</div>
+</body>
+</html>

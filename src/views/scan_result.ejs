@@ -1,0 +1,39 @@
+<%- include('partials/head', { title: 'Résultat scan' }) %>
+
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;">
+  <div class="card" style="width:100%;max-width:420px;text-align:center;">
+
+    <% if (result === 'valid') { %>
+      <div style="font-size:3.5rem;margin-bottom:.75rem;">✅</div>
+      <h1 style="font-size:1.5rem;font-weight:700;color:#2d6a4f;">Accès autorisé</h1>
+      <% if (guest) { %>
+        <p style="margin-top:.75rem;font-size:1.05rem;font-weight:600;"><%= guest.civility %> <%= guest.first_name %> <%= guest.last_name %></p>
+        <p style="color:#6b6b6b;font-size:.9rem;margin-top:.25rem;">
+          Côté <%= guest.family_side === 'marie' ? 'marié' : 'mariée' %>
+        </p>
+      <% } %>
+
+    <% } else if (result === 'already_used') { %>
+      <div style="font-size:3.5rem;margin-bottom:.75rem;">⚠️</div>
+      <h1 style="font-size:1.5rem;font-weight:700;color:#856404;">QR déjà utilisé</h1>
+      <% if (guest) { %>
+        <p style="margin-top:.75rem;font-size:1.05rem;font-weight:600;"><%= guest.civility %> <%= guest.first_name %> <%= guest.last_name %></p>
+        <p style="color:#6b6b6b;font-size:.9rem;margin-top:.25rem;">Ce QR a déjà été validé à l'entrée.</p>
+      <% } %>
+
+    <% } else if (result === 'not_found') { %>
+      <div style="font-size:3.5rem;margin-bottom:.75rem;">❌</div>
+      <h1 style="font-size:1.5rem;font-weight:700;color:#c0392b;">Invité introuvable</h1>
+      <p style="color:#6b6b6b;font-size:.9rem;margin-top:.75rem;">Ce QR ne correspond à aucun invité enregistré.</p>
+
+    <% } else { %>
+      <div style="font-size:3.5rem;margin-bottom:.75rem;">🚫</div>
+      <h1 style="font-size:1.5rem;font-weight:700;color:#c0392b;">QR invalide</h1>
+      <p style="color:#6b6b6b;font-size:.9rem;margin-top:.75rem;">Signature non reconnue. Ce QR n'a pas été émis par notre système.</p>
+    <% } %>
+
+  </div>
+</div>
+
+</body>
+</html>

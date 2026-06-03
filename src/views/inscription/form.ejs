@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirmation de présence — Mariage</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #c9a84c; --gold-dk: #a07830;
+      --text: #2c2c2c; --muted: #6b6b6b;
+      --border: #e8e0d5; --red: #c0392b;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #fdf8f0 0%, #f5ede0 100%);
+      min-height: 100vh;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .card {
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 4px 32px rgba(0,0,0,.08);
+      padding: 2.5rem 2rem; width: 100%; max-width: 520px;
+    }
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header .ornament { font-size: 2.2rem; margin-bottom: .5rem; }
+    .header h1 { font-size: 1.6rem; font-weight: 700; color: var(--gold-dk); }
+    .header .sub { font-size: .9rem; color: var(--muted); margin-top: .4rem; line-height: 1.5; }
+    label.field-label {
+      display: block; font-size: .82rem; font-weight: 600;
+      margin-bottom: .35rem; color: var(--text);
+    }
+    .req { color: var(--red); margin-left: 2px; }
+    input, select {
+      width: 100%; padding: .6rem .9rem;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: .95rem; color: var(--text); background: #fff;
+      outline: none; transition: border-color .15s;
+    }
+    input:focus, select:focus { border-color: var(--gold); }
+    .has-error { border-color: var(--red) !important; }
+    .field-error { font-size: .78rem; color: var(--red); margin-top: .3rem; }
+    .field { margin-bottom: 1.1rem; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+    .radio-group { display: flex; gap: .6rem; }
+    .radio-group label {
+      flex: 1; cursor: pointer; display: flex; align-items: center;
+      gap: .4rem; padding: .6rem .9rem;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: .9rem; transition: border-color .15s;
+    }
+    .radio-group input[type=radio] { width: auto; accent-color: var(--gold); }
+    .side-group { display: flex; gap: .75rem; }
+    .side-group label {
+      flex: 1; cursor: pointer; display: flex; align-items: center;
+      gap: .4rem; padding: .65rem .9rem;
+      border: 1.5px solid var(--border); border-radius: 8px;
+      font-size: .9rem; transition: border-color .15s;
+    }
+    .side-group input[type=radio] { width: auto; accent-color: var(--gold); }
+    hr.divider { border: none; border-top: 1px solid var(--border); margin: 1.4rem 0; }
+    .section-title {
+      font-size: .75rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted); margin-bottom: .85rem;
+    }
+    .btn-submit {
+      width: 100%; padding: .8rem;
+      background: var(--gold); color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      margin-top: .5rem; transition: opacity .15s;
+    }
+    .btn-submit:hover { opacity: .88; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <div class="ornament">💍</div>
+    <h1>Confirmez votre présence</h1>
+    <p class="sub">Merci de remplir ce formulaire pour confirmer votre venue à notre mariage.</p>
+  </div>
+
+  <form method="POST" action="/inscription" novalidate>
+
+    <p class="section-title">Vos informations</p>
+
+    <div class="field">
+      <label class="field-label">Civilité <span class="req">*</span></label>
+      <div class="radio-group">
+        <% ['M.', 'Mme', 'Dr'].forEach(civ => { %>
+        <label>
+          <input type="radio" name="civility" value="<%= civ %>"
+            <%= data.civility === civ ? 'checked' : '' %>>
+          <%= civ %>
+        </label>
+        <% }) %>
+      </div>
+      <% if (errors.civility) { %><p class="field-error"><%= errors.civility %></p><% } %>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label class="field-label" for="first_name">Prénom <span class="req">*</span></label>
+        <input id="first_name" name="first_name" type="text" autocomplete="given-name"
+          value="<%= data.first_name || '' %>"
+          class="<%= errors.first_name ? 'has-error' : '' %>">
+        <% if (errors.first_name) { %><p class="field-error"><%= errors.first_name %></p><% } %>
+      </div>
+      <div class="field">
+        <label class="field-label" for="last_name">Nom <span class="req">*</span></label>
+        <input id="last_name" name="last_name" type="text" autocomplete="family-name"
+          value="<%= data.last_name || '' %>"
+          class="<%= errors.last_name ? 'has-error' : '' %>">
+        <% if (errors.last_name) { %><p class="field-error"><%= errors.last_name %></p><% } %>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="field-label">Côté famille <span class="req">*</span></label>
+      <div class="side-group" id="side-group">
+        <label id="lbl-marie">
+          <input type="radio" name="family_side" value="marie"
+            <%= data.family_side === 'marie' ? 'checked' : '' %>>
+          Côté marié
+        </label>
+        <label id="lbl-mariee">
+          <input type="radio" name="family_side" value="mariee"
+            <%= data.family_side === 'mariee' ? 'checked' : '' %>>
+          Côté mariée
+        </label>
+      </div>
+      <% if (errors.family_side) { %><p class="field-error"><%= errors.family_side %></p><% } %>
+    </div>
+
+    <hr class="divider">
+    <p class="section-title">Contact <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optionnel)</span></p>
+
+    <div class="row">
+      <div class="field">
+        <label class="field-label" for="whatsapp">WhatsApp</label>
+        <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel"
+          placeholder="+33 6 00 00 00 00" value="<%= data.whatsapp || '' %>">
+      </div>
+      <div class="field">
+        <label class="field-label" for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email"
+          placeholder="nom@exemple.com" value="<%= data.email || '' %>">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit">Confirmer ma présence →</button>
+
+  </form>
+</div>
+
+<script>
+  // Bordure dorée sur le label du côté sélectionné
+  function updateSideBorder() {
+    ['marie', 'mariee'].forEach(v => {
+      const radio = document.querySelector(`input[name="family_side"][value="${v}"]`);
+      radio.closest('label').style.borderColor = radio.checked ? 'var(--gold)' : 'var(--border)';
+    });
+  }
+  document.querySelectorAll('input[name="family_side"]').forEach(r => r.addEventListener('change', updateSideBorder));
+  updateSideBorder();
+</script>
+</body>
+</html>

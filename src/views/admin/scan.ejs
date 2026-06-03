@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Scanner — Jour J</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-dk: #a07830;
+      --green: #27ae60;
+      --red: #e74c3c;
+      --orange: #e67e22;
+    }
+
+    body {
+      background: #111;
+      color: #fff;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    header {
+      background: #1a1a1a;
+      border-bottom: 1px solid #2a2a2a;
+      padding: .65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    header .brand { font-size: .95rem; font-weight: 700; color: var(--gold); }
+    header a {
+      font-size: .8rem; color: #888;
+      text-decoration: none; padding: .3rem .7rem;
+      border: 1px solid #333; border-radius: 5px;
+    }
+    header a:hover { color: #fff; border-color: #555; }
+
+    /* ── Compteur de session ── */
+    #session-bar {
+      background: #1a1a1a;
+      border-bottom: 1px solid #222;
+      padding: .4rem 1rem;
+      display: flex;
+      gap: 1.25rem;
+      font-size: .78rem;
+      color: #666;
+      flex-shrink: 0;
+    }
+    #session-bar span { color: #aaa; }
+    #cnt-valid   { color: var(--green) !important; font-weight: 700; }
+    #cnt-already { color: var(--orange) !important; font-weight: 700; }
+    #cnt-invalid { color: var(--red) !important; font-weight: 700; }
+
+    /* ── Zone caméra ── */
+    #camera-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* html5-qrcode insère une vidéo ici */
+    #reader {
+      width: 100%;
+      height: 100%;
+    }
+    #reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+    /* Masquer les éléments UI par défaut de html5-qrcode */
+    #reader__dashboard_section_swaplink,
+    #reader__dashboard_section_csr,
+    #reader__header_message,
+    #reader__status_span { display: none !important; }
+    #reader__scan_region img { display: none !important; }
+
+    /* Cadre de visée animé */
+    .scan-frame {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .scan-frame::before, .scan-frame::after,
+    .scan-frame .b1, .scan-frame .b2 {
+      content: '';
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-color: var(--gold);
+      border-style: solid;
+    }
+    .scan-frame::before { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+    .scan-frame::after  { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 4px 0 0; }
+    .scan-frame .b1     { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 4px; }
+    .scan-frame .b2     { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+    /* Ligne de scan animée */
+    .scan-line {
+      position: absolute;
+      left: 4px; right: 4px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: scan 2s linear infinite;
+      z-index: 11;
+    }
+    @keyframes scan {
+      0%   { top: 8px;  opacity: 1; }
+      90%  { top: 208px; opacity: 1; }
+      100% { top: 208px; opacity: 0; }
+    }
+
+    /* Hint bas de caméra */
+    #hint {
+      flex-shrink: 0;
+      background: #1a1a1a;
+      text-align: center;
+      padding: .65rem;
+      font-size: .82rem;
+      color: #666;
+      border-top: 1px solid #222;
+    }
+
+    /* ── Overlay résultat ── */
+    #result-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      z-index: 100;
+      transition: opacity .2s;
+      text-align: center;
+    }
+    #result-overlay.hidden { opacity: 0; pointer-events: none; }
+
+    #result-overlay.valid    { background: rgba(39,174,96,.96); }
+    #result-overlay.already  { background: rgba(230,126,34,.96); }
+    #result-overlay.invalid  { background: rgba(231,76,60,.96); }
+    #result-overlay.notfound { background: rgba(100,100,100,.96); }
+
+    #result-icon  { font-size: 4.5rem; line-height: 1; margin-bottom: .75rem; }
+    #result-title { font-size: 1.6rem; font-weight: 800; margin-bottom: .5rem; }
+    #result-name  { font-size: 1.25rem; font-weight: 600; margin-bottom: .25rem; opacity: .95; }
+    #result-side  { font-size: .95rem; opacity: .8; margin-bottom: 1.75rem; }
+
+    /* Barre de countdown */
+    #countdown-track {
+      width: 100%;
+      max-width: 300px;
+      height: 5px;
+      background: rgba(255,255,255,.3);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    #countdown-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 3px;
+      transition: width .1s linear;
+    }
+    #countdown-label {
+      margin-top: .6rem;
+      font-size: .75rem;
+      opacity: .65;
+    }
+
+    /* ── Erreur caméra ── */
+    #cam-error {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 2rem;
+      text-align: center;
+      color: #888;
+      height: 100%;
+    }
+    #cam-error h2 { color: var(--red); font-size: 1.1rem; }
+    #cam-error p  { font-size: .85rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="brand">💍 Jour J — Scanner</span>
+  <div style="display:flex;gap:.5rem;">
+    <a href="/admin/guests">Inscrits</a>
+    <a href="/admin">Admin</a>
+  </div>
+</header>
+
+<div id="session-bar">
+  <div>Valides : <span id="cnt-valid">0</span></div>
+  <div>Déjà scannés : <span id="cnt-already">0</span></div>
+  <div>Invalides : <span id="cnt-invalid">0</span></div>
+</div>
+
+<div id="camera-wrap">
+  <div id="reader"></div>
+
+  <div class="scan-frame" id="scan-frame">
+    <div class="b1"></div>
+    <div class="b2"></div>
+    <div class="scan-line"></div>
+  </div>
+
+  <div id="cam-error">
+    <h2>Caméra inaccessible</h2>
+    <p>Autorisez l'accès à la caméra dans votre navigateur, ou utilisez Chrome/Safari sur mobile.</p>
+  </div>
+</div>
+
+<div id="hint">Pointez la caméra vers un QR code d'invitation</div>
+
+<!-- Overlay résultat -->
+<div id="result-overlay" class="hidden">
+  <div id="result-icon"></div>
+  <div id="result-title"></div>
+  <div id="result-name"></div>
+  <div id="result-side"></div>
+  <div id="countdown-track">
+    <div id="countdown-fill" style="width:100%;"></div>
+  </div>
+  <div id="countdown-label">Prochain scan dans <span id="cnt-sec">4</span>s…</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const DELAY_MS  = 4000;
+const SESSION   = { valid: 0, already: 0, invalid: 0 };
+
+let processing  = false;
+let scanner     = null;
+let countdown   = null;
+
+// ── Initialisation ─────────────────────────────────────────────────────────
+async function init() {
+  try {
+    scanner = new Html5Qrcode('reader', { verbose: false });
+    await scanner.start(
+      { facingMode: 'environment' },
+      { fps: 12, qrbox: { width: 220, height: 220 }, aspectRatio: 1 },
+      onDecode,
+      () => {}  // ignore les erreurs de décodage frame par frame
+    );
+  } catch (e) {
+    document.getElementById('scan-frame').style.display = 'none';
+    document.getElementById('cam-error').style.display  = 'flex';
+    document.getElementById('hint').textContent = 'Caméra non disponible.';
+  }
+}
+
+// ── Décodage QR ────────────────────────────────────────────────────────────
+async function onDecode(rawText) {
+  if (processing) return;
+  processing = true;
+
+  // Extraire guestId et hmac depuis l'URL du QR
+  const match = rawText.match(/\/v\/(\d+)\/([a-f0-9A-F]{64})/);
+
+  if (!match) {
+    showResult('invalid', null, rawText);
+    return;
+  }
+
+  const [, guestId, hmac] = match;
+
+  try {
+    const resp = await fetch(`/api/scan/${guestId}/${hmac}`, {
+      method: 'POST',
+      headers: { 'x-scan-raw': rawText },
+    });
+    const data = await resp.json();
+    showResult(data.result, data.guest, rawText);
+  } catch {
+    showResult('invalid', null, rawText);
+  }
+}
+
+// ── Affichage du résultat ──────────────────────────────────────────────────
+const CONFIGS = {
+  valid:             { cls: 'valid',    icon: '✅', title: 'Accès autorisé' },
+  already_used:      { cls: 'already',  icon: '⚠️', title: 'Déjà scanné' },
+  invalid_signature: { cls: 'invalid',  icon: '🚫', title: 'QR invalide' },
+  not_found:         { cls: 'notfound', icon: '❓', title: 'Inconnu' },
+  invalid:           { cls: 'invalid',  icon: '🚫', title: 'QR invalide' },
+};
+
+function showResult(result, guest, raw) {
+  const cfg = CONFIGS[result] || CONFIGS.invalid;
+
+  // Compteurs session
+  if (result === 'valid')        { SESSION.valid++;   updateCounter('cnt-valid',   SESSION.valid); }
+  else if (result === 'already_used') { SESSION.already++; updateCounter('cnt-already', SESSION.already); }
+  else                           { SESSION.invalid++; updateCounter('cnt-invalid', SESSION.invalid); }
+
+  const el = id => document.getElementById(id);
+  const overlay = el('result-overlay');
+
+  overlay.className        = cfg.cls;
+  el('result-icon').textContent  = cfg.icon;
+  el('result-title').textContent = cfg.title;
+
+  if (guest) {
+    el('result-name').textContent = `${guest.civility} ${guest.first_name} ${guest.last_name}`;
+    el('result-side').textContent = guest.family_side === 'marie' ? 'Famille du marié' : 'Famille de la mariée';
+  } else {
+    el('result-name').textContent = '';
+    el('result-side').textContent = result === 'already_used' ? 'Ce QR a déjà été utilisé à l\'entrée.' : 'Ce QR n\'a pas été émis par notre système.';
+  }
+
+  // Countdown
+  const fill  = el('countdown-fill');
+  const secEl = el('cnt-sec');
+  fill.style.transition = 'none';
+  fill.style.width      = '100%';
+
+  let remaining = DELAY_MS;
+  const tick = 100;
+
+  clearInterval(countdown);
+  overlay.classList.remove('hidden');
+
+  countdown = setInterval(() => {
+    remaining -= tick;
+    fill.style.transition = `width ${tick}ms linear`;
+    fill.style.width      = Math.max(0, (remaining / DELAY_MS) * 100) + '%';
+    secEl.textContent     = Math.ceil(remaining / 1000);
+
+    if (remaining <= 0) {
+      clearInterval(countdown);
+      dismissResult();
+    }
+  }, tick);
+}
+
+function dismissResult() {
+  const overlay = document.getElementById('result-overlay');
+  overlay.classList.add('hidden');
+  processing = false;
+}
+
+function updateCounter(elId, val) {
+  const el = document.getElementById(elId);
+  el.textContent = val;
+  el.style.transform = 'scale(1.3)';
+  setTimeout(() => { el.style.transform = ''; }, 200);
+}
+
+function id(s) { return document.getElementById(s); }
+
+// Tap sur l'overlay → fermer immédiatement
+document.getElementById('result-overlay').addEventListener('click', () => {
+  clearInterval(countdown);
+  dismissResult();
+});
+
+init();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<%- include('../partials/head', { title: 'Inscrits' }) %>
+<style>
+  .filter-tab {
+    padding: .4rem 1.1rem; border-radius: 20px; font-size: .85rem; font-weight: 600;
+    text-decoration: none; border: 1.5px solid #e8e0d5; color: #6b6b6b;
+    transition: all .15s;
+  }
+  .filter-tab.active  { background: #a07830; border-color: #a07830; color: #fff; }
+  .filter-tab:hover:not(.active) { border-color: #c9a84c; color: #a07830; }
+
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th { background: #faf8f5; padding: .65rem 1rem; text-align: left;
+       font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;
+       color: #6b6b6b; border-bottom: 1px solid #e8e0d5; white-space: nowrap; }
+  td { padding: .75rem 1rem; border-bottom: 1px solid #f5f1eb; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fdf9f4; }
+
+  .badge-pending  { background:#fff3cd; color:#856404; }
+  .badge-approved { background:#d4edda; color:#155724; }
+  .badge-rejected { background:#fdecea; color:#c0392b; }
+
+  .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .btn-sm {
+    padding: .25rem .65rem; border-radius: 5px; font-size: .78rem;
+    font-weight: 600; border: none; cursor: pointer; text-decoration: none;
+    display: inline-block; white-space: nowrap;
+  }
+  .btn-approve { background: #d4edda; color: #155724; }
+  .btn-approve:hover { background: #b8dfc7; }
+  .btn-reject  { background: #fdecea; color: #c0392b; }
+  .btn-reject:hover  { background: #f5c6c2; }
+  .btn-reset   { background: #fff3cd; color: #856404; }
+  .btn-reset:hover   { background: #ffe69c; }
+  .btn-wa      { background: #25d366; color: #fff; }
+  .btn-wa:hover      { background: #1ebe5d; }
+  .btn-pdf     { background: #fdf3dc; color: #a07830; }
+  .btn-pdf:hover     { background: #f5e4b8; }
+
+  .empty { text-align: center; padding: 3rem 1rem; color: #6b6b6b; }
+  .ref   { font-size: .75rem; color: #bbb; font-family: monospace; }
+</style>
+
+<nav>
+  <span class="brand">💍 Invitations Mariage</span>
+  <div class="nav-right">
+    <a href="/admin">Dashboard</a>
+    <span style="color:#ccc;">|</span>
+    <span>Connecté : <strong><%= admin %></strong></span>
+    <form method="POST" action="/logout" style="margin:0;">
+      <button type="submit" class="btn btn-outline" style="padding:.3rem .9rem;font-size:.85rem;">Déconnexion</button>
+    </form>
+  </div>
+</nav>
+
+<div class="container">
+
+  <%# En-tête + compteurs %>
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div>
+      <h2 style="font-size:1.3rem;font-weight:700;">Inscrits</h2>
+      <p style="font-size:.85rem;color:#6b6b6b;margin-top:.2rem;">
+        <%= counts.total %> inscrit<%= counts.total > 1 ? 's' : '' %> —
+        <span style="color:#856404;"><%= counts.pending %> en attente</span> ·
+        <span style="color:#155724;"><%= counts.approved %> approuvés</span> ·
+        <span style="color:#c0392b;"><%= counts.rejected %> rejetés</span>
+      </p>
+    </div>
+  </div>
+
+  <%# Filtres %>
+  <div style="display:flex;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <a href="/admin/guests" class="filter-tab <%= filter === 'all'      ? 'active' : '' %>">
+      Tous (<%= counts.total %>)
+    </a>
+    <a href="/admin/guests?filter=pending" class="filter-tab <%= filter === 'pending'  ? 'active' : '' %>">
+      En attente (<%= counts.pending %>)
+    </a>
+    <a href="/admin/guests?filter=approved" class="filter-tab <%= filter === 'approved' ? 'active' : '' %>">
+      Approuvés (<%= counts.approved %>)
+    </a>
+    <a href="/admin/guests?filter=rejected" class="filter-tab <%= filter === 'rejected' ? 'active' : '' %>">
+      Rejetés (<%= counts.rejected %>)
+    </a>
+  </div>
+
+  <%# Tableau %>
+  <% if (guests.length === 0) { %>
+    <div class="card empty">Aucun inscrit dans cette catégorie.</div>
+  <% } else { %>
+  <div style="background:#fff;border:1px solid #e8e0d5;border-radius:10px;overflow:hidden;overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Réf.</th>
+          <th>Nom</th>
+          <th>Côté</th>
+          <th>WhatsApp</th>
+          <th>E-mail</th>
+          <th>Inscrit le</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% guests.forEach(g => {
+          const statusLabel = g.approved === 1 ? 'Approuvé' : g.approved === -1 ? 'Rejeté' : 'En attente';
+          const statusClass = g.approved === 1 ? 'badge-approved' : g.approved === -1 ? 'badge-rejected' : 'badge-pending';
+          const regDate = new Date(g.registered_at.replace(' ', 'T') + 'Z');
+        %>
+        <tr>
+          <td class="ref">#<%= String(g.id).padStart(4,'0') %></td>
+          <td>
+            <strong style="color:#2c2c2c;"><%= g.civility %> <%= g.first_name %> <%= g.last_name %></strong>
+            <% if (g.status === 'validated') { %>
+              <span class="badge badge-ok" style="margin-left:.4rem;font-size:.7rem;">Entrée ✓</span>
+            <% } %>
+          </td>
+          <td style="white-space:nowrap;color:#6b6b6b;">
+            <%= g.family_side === 'marie' ? 'Marié' : 'Mariée' %>
+          </td>
+          <td style="color:#6b6b6b;"><%= g.whatsapp || '—' %></td>
+          <td style="color:#6b6b6b;font-size:.82rem;"><%= g.email || '—' %></td>
+          <td style="white-space:nowrap;color:#6b6b6b;font-size:.82rem;">
+            <%= regDate.toLocaleDateString('fr-FR') %>
+            <br><span style="color:#bbb;"><%= regDate.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) %></span>
+          </td>
+          <td>
+            <span class="badge <%= statusClass %>"><%= statusLabel %></span>
+          </td>
+          <td>
+            <div class="actions">
+
+              <%# Approuver / Rejeter / Réinitialiser %>
+              <% if (g.approved !== 1) { %>
+              <form method="POST" action="/admin/guests/<%= g.id %>/approve" style="margin:0;">
+                <button type="submit" class="btn-sm btn-approve" title="Approuver">✓ Approuver</button>
+              </form>
+              <% } %>
+              <% if (g.approved !== -1) { %>
+              <form method="POST" action="/admin/guests/<%= g.id %>/reject" style="margin:0;">
+                <button type="submit" class="btn-sm btn-reject" title="Rejeter">✕ Rejeter</button>
+              </form>
+              <% } %>
+              <% if (g.approved !== 0) { %>
+              <form method="POST" action="/admin/guests/<%= g.id %>/reset" style="margin:0;">
+                <button type="submit" class="btn-sm btn-reset" title="Remettre en attente">↺</button>
+              </form>
+              <% } %>
+
+              <%# PDF + WhatsApp désactivés si rejeté %>
+              <% if (g.approved !== -1) { %>
+              <a href="/inscription/carte/<%= g.id %>/<%= pdfToken(g) %>"
+                 target="_blank" class="btn-sm btn-pdf" title="Voir le PDF">
+                📄 PDF
+              </a>
+              <% if (g.whatsapp) { %>
+              <a href="<%= waLink(g.whatsapp, g) %>" target="_blank"
+                 class="btn-sm btn-wa" title="Envoyer sur WhatsApp">
+                💬 WhatsApp
+              </a>
+              <% } %>
+              <% } %>
+
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,85 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+
+<nav>
+  <span class="brand">💍 Invitations Mariage</span>
+  <div class="nav-right">
+    <a href="/admin/guests">Inscrits</a>
+    <a href="/admin/settings">Paramètres</a>
+    <span style="color:#ccc;">|</span>
+    <span>Connecté : <strong><%= admin %></strong></span>
+    <form method="POST" action="/logout" style="margin:0;">
+      <button type="submit" class="btn btn-outline" style="padding:.3rem .9rem;font-size:.85rem;">Déconnexion</button>
+    </form>
+  </div>
+</nav>
+
+<div class="container">
+
+  <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:1.5rem;">Tableau de bord</h2>
+
+  <%# Lien à partager %>
+  <div class="card" style="margin-bottom:1.5rem;border-left:4px solid #c9a84c;">
+    <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.5rem;">
+      Lien d'inscription à partager sur WhatsApp
+    </p>
+    <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;">
+      <a href="<%= inscriptionUrl %>" target="_blank"
+        style="font-size:.95rem;font-weight:600;color:#a07830;word-break:break-all;">
+        <%= inscriptionUrl %>
+      </a>
+      <button onclick="navigator.clipboard.writeText('<%= inscriptionUrl %>').then(()=>alert('Copié !'))"
+        class="btn btn-outline" style="padding:.3rem .9rem;font-size:.82rem;white-space:nowrap;">
+        Copier
+      </button>
+    </div>
+  </div>
+
+  <%# Statistiques %>
+  <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">
+    <div class="stat-card">
+      <div class="number"><%= stats.total || 0 %></div>
+      <div class="label">Inscrits</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" style="color:#856404;"><%= stats.pending || 0 %></div>
+      <div class="label">En attente</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" style="color:#2d6a4f;"><%= stats.approved || 0 %></div>
+      <div class="label">Approuvés</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" style="color:#c0392b;"><%= stats.rejected || 0 %></div>
+      <div class="label">Rejetés</div>
+    </div>
+    <div class="stat-card">
+      <div class="number" style="color:#2d6a4f;"><%= stats.validated || 0 %></div>
+      <div class="label">Entrées J·</div>
+    </div>
+  </div>
+
+  <%# Actions rapides %>
+  <div style="margin-top:1.5rem;display:flex;gap:.75rem;flex-wrap:wrap;">
+    <a href="/admin/guests" class="btn btn-primary">Voir et gérer les inscrits →</a>
+    <a href="/admin/scan" class="btn btn-primary" style="background:#1a1a1a;border-color:#c9a84c;color:#c9a84c;">
+      📷 Scanner Jour J
+    </a>
+    <a href="/admin/settings" class="btn btn-outline">⚙ Paramètres</a>
+  </div>
+
+  <%# Progression %>
+  <div class="card" style="margin-top:1.5rem;">
+    <h3 style="font-size:.95rem;font-weight:600;margin-bottom:.85rem;color:#a07830;">Progression du projet</h3>
+    <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.9rem;">
+      <li style="color:#2d6a4f;">✅ Étape 1 — Bootstrap : DB, sécurité QR, auth admin</li>
+      <li style="color:#2d6a4f;">✅ Étape 2 — Formulaire d'inscription public</li>
+      <li style="color:#2d6a4f;">✅ Étape 3 — Génération PDF avec QR code</li>
+      <li style="color:#2d6a4f;">✅ Étape 4 — Liste inscrits, modération, envoi WhatsApp</li>
+      <li style="color:#2d6a4f;">✅ Étape 5 — Interface de scan jour J</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
