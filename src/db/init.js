@@ -34,7 +34,7 @@ function _migrate(db) {
 
 function getSettings(db) {
   const rows = db.prepare('SELECT key, value FROM settings').all();
-  const s = { groom_name: '', bride_name: '' };
+  const s = { groom_name: '', bride_name: '', country_code: '225', photo_filename: '' };
   rows.forEach(r => { s[r.key] = r.value; });
   return s;
 }

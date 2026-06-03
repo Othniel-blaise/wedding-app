@@ -13,88 +13,149 @@
   </div>
 </nav>
 
-<div class="container" style="max-width:560px;">
+<div class="container" style="max-width:580px;">
 
   <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:.35rem;">Paramètres</h2>
   <p style="font-size:.87rem;color:#6b6b6b;margin-bottom:1.75rem;">
-    Les prénoms saisis apparaissent dans la bannière de la carte PDF et dans les messages WhatsApp.
+    Personnalisez la carte d'invitation PDF et les messages WhatsApp.
   </p>
 
   <% if (saved) { %>
-  <div class="alert" style="background:#d4edda;color:#155724;border:1px solid #b8dfc7;">
+  <div class="alert" style="background:#d4edda;color:#155724;border:1px solid #b8dfc7;margin-bottom:1rem;">
     Paramètres enregistrés avec succès.
   </div>
   <% } %>
 
-  <div class="card">
+  <form method="POST" action="/admin/settings" enctype="multipart/form-data">
+  <div class="card" style="margin-bottom:1.25rem;">
 
-    <%# Aperçu bannière %>
-    <div style="margin-bottom:1.5rem;">
-      <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.65rem;">
-        Aperçu bannière carte PDF
-      </p>
-      <div id="banner-preview" style="
-        background:#a07830;border-radius:8px;padding:14px 0 10px;text-align:center;
-        font-family:'Segoe UI',sans-serif;user-select:none;
-      ">
-        <div style="font-size:9px;letter-spacing:3px;color:#f0d89a;margin-bottom:4px;">CARTE D'INVITATION</div>
-        <div id="preview-names" style="font-size:20px;font-weight:700;color:#fff;line-height:1.15;min-height:26px;">
-          <%= (settings.groom_name && settings.bride_name)
-            ? settings.groom_name + ' & ' + settings.bride_name
-            : 'MARIAGE' %>
+    <%# ── Photo du couple ── %>
+    <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:1rem;">
+      Photo du couple
+    </p>
+
+    <div style="display:flex;gap:1.25rem;align-items:flex-start;flex-wrap:wrap;margin-bottom:1rem;">
+
+      <%# Aperçu circulaire %>
+      <div style="flex-shrink:0;text-align:center;">
+        <div id="photo-circle" style="
+          width:90px;height:90px;border-radius:50%;
+          border:3px solid #c9a84c;
+          overflow:hidden;background:#fdf3dc;
+          display:flex;align-items:center;justify-content:center;
+          font-size:2rem;
+        ">
+          <% if (settings.photo_filename) { %>
+            <img id="photo-preview" src="/admin/photo?v=<%= Date.now() %>"
+              style="width:100%;height:100%;object-fit:cover;" alt="photo">
+          <% } else { %>
+            <span id="photo-placeholder">💍</span>
+            <img id="photo-preview" src="" style="display:none;width:100%;height:100%;object-fit:cover;" alt="">
+          <% } %>
         </div>
-        <% if (settings.groom_name && settings.bride_name) { %>
-        <div style="font-size:8px;letter-spacing:3px;color:#f0d89a;margin-top:3px;">MARIAGE</div>
+        <% if (settings.photo_filename) { %>
+        <label style="display:flex;align-items:center;gap:.3rem;font-size:.75rem;color:#c0392b;margin-top:.5rem;cursor:pointer;justify-content:center;">
+          <input type="checkbox" name="delete_photo" value="1" id="delete_photo" style="accent-color:#c0392b;width:auto;">
+          Supprimer
+        </label>
         <% } %>
-        <div style="font-size:7px;color:#f0d89a;margin-top:6px;">Personnelle • Non cessible</div>
+      </div>
+
+      <%# Upload %>
+      <div style="flex:1;min-width:200px;">
+        <label for="wedding_photo" style="
+          display:block;border:2px dashed #e8e0d5;border-radius:10px;
+          padding:1rem;text-align:center;cursor:pointer;
+          transition:border-color .15s;background:#faf8f5;
+        " id="drop-label">
+          <div style="font-size:1.5rem;margin-bottom:.35rem;">📷</div>
+          <div style="font-size:.85rem;font-weight:600;color:#a07830;">Choisir une photo</div>
+          <div style="font-size:.75rem;color:#aaa;margin-top:.2rem;">JPG, PNG, WEBP — max 8 Mo</div>
+          <input type="file" id="wedding_photo" name="wedding_photo"
+            accept="image/*" style="display:none;" onchange="previewPhoto(this)">
+        </label>
+        <p id="file-name" style="font-size:.78rem;color:#6b6b6b;margin-top:.4rem;"></p>
       </div>
     </div>
 
-    <form method="POST" action="/admin/settings">
-
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
-        <div>
-          <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">
-            Prénom du marié
-          </label>
-          <input
-            type="text"
-            name="groom_name"
-            id="groom_name"
-            value="<%= settings.groom_name %>"
-            placeholder="Ex : Mamoud"
-            style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
-            oninput="updatePreview()"
-          >
-        </div>
-        <div>
-          <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.05em;">
-            Prénom de la mariée
-          </label>
-          <input
-            type="text"
-            name="bride_name"
-            id="bride_name"
-            value="<%= settings.bride_name %>"
-            placeholder="Ex : Fatima"
-            style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
-            oninput="updatePreview()"
-          >
-        </div>
+    <%# Aperçu bannière PDF %>
+    <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.65rem;">
+      Aperçu bannière carte PDF
+    </p>
+    <div style="background:#a07830;border-radius:8px;padding:14px 0 10px;text-align:center;font-family:'Segoe UI',sans-serif;user-select:none;position:relative;margin-bottom:1.5rem;">
+      <div style="font-size:9px;letter-spacing:3px;color:#f0d89a;margin-bottom:4px;">CARTE D'INVITATION</div>
+      <div id="preview-names" style="font-size:20px;font-weight:700;color:#fff;line-height:1.15;min-height:26px;">
+        <%= (settings.groom_name && settings.bride_name) ? settings.groom_name + ' & ' + settings.bride_name : 'MARIAGE' %>
       </div>
-
-      <div style="background:#fdf8f0;border:1px solid #e8e0d5;border-radius:7px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:.83rem;color:#6b6b6b;line-height:1.55;">
-        <strong style="color:#a07830;">Aperçu message WhatsApp :</strong><br>
-        <span id="wa-preview">
-          <%= (settings.groom_name && settings.bride_name)
-            ? 'Vous etes cordialement invite(e) au mariage de ' + settings.groom_name + ' & ' + settings.bride_name + ' !'
-            : 'Votre invitation est prete.' %>
-        </span>
+      <% if (settings.groom_name && settings.bride_name) { %>
+      <div style="font-size:8px;letter-spacing:3px;color:#f0d89a;margin-top:3px;">MARIAGE</div>
+      <% } %>
+      <div style="font-size:7px;color:#f0d89a;margin-top:6px;">Personnelle • Non cessible</div>
+      <% if (settings.photo_filename) { %>
+      <div style="position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);
+        width:60px;height:60px;border-radius:50%;border:3px solid #c9a84c;
+        overflow:hidden;background:#fff;">
+        <img src="/admin/photo?v=<%= Date.now() %>" style="width:100%;height:100%;object-fit:cover;">
       </div>
+      <% } %>
+    </div>
+    <% if (settings.photo_filename) { %>
+    <div style="height:28px;"></div>
+    <% } %>
 
-      <button type="submit" class="btn btn-primary" style="width:100%;">Enregistrer</button>
-    </form>
   </div>
+
+  <div class="card" style="margin-bottom:1.25rem;">
+    <%# Indicatif pays %>
+    <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.75rem;">
+      WhatsApp
+    </p>
+    <div style="margin-bottom:1.1rem;">
+      <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;">
+        Indicatif pays par défaut
+      </label>
+      <div style="display:flex;align-items:center;gap:.5rem;">
+        <span style="color:#6b6b6b;">+</span>
+        <input type="text" name="country_code" value="<%= settings.country_code || '225' %>"
+          placeholder="225" maxlength="5"
+          style="width:90px;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;">
+        <span style="font-size:.8rem;color:#aaa;">225 Côte d'Ivoire · 33 France · 221 Sénégal</span>
+      </div>
+    </div>
+
+    <%# Prénoms des mariés %>
+    <p style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#a07830;margin-bottom:.75rem;">
+      Prénoms des mariés
+    </p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;">
+      <div>
+        <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;">Marié</label>
+        <input type="text" name="groom_name" id="groom_name" value="<%= settings.groom_name %>"
+          placeholder="Ex : Mamoud"
+          style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
+          oninput="updatePreview()">
+      </div>
+      <div>
+        <label style="display:block;font-size:.8rem;font-weight:600;color:#6b6b6b;margin-bottom:.4rem;">Mariée</label>
+        <input type="text" name="bride_name" id="bride_name" value="<%= settings.bride_name %>"
+          placeholder="Ex : Fatima"
+          style="width:100%;padding:.6rem .85rem;border:1.5px solid #e8e0d5;border-radius:7px;font-size:.95rem;outline:none;"
+          oninput="updatePreview()">
+      </div>
+    </div>
+
+    <div style="background:#fdf8f0;border:1px solid #e8e0d5;border-radius:7px;padding:.85rem 1rem;font-size:.83rem;color:#6b6b6b;line-height:1.55;">
+      <strong style="color:#a07830;">Message WhatsApp :</strong><br>
+      <span id="wa-preview">
+        <%= (settings.groom_name && settings.bride_name)
+          ? 'Vous etes cordialement invite(e) au mariage de ' + settings.groom_name + ' & ' + settings.bride_name + ' !'
+          : 'Votre invitation est prete.' %>
+      </span>
+    </div>
+  </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;">Enregistrer</button>
+  </form>
 </div>
 
 <script>
@@ -105,6 +166,22 @@ function updatePreview() {
   document.getElementById('wa-preview').textContent = (g && b)
     ? `Vous etes cordialement invite(e) au mariage de ${g} & ${b} !`
     : 'Votre invitation est prete.';
+}
+
+function previewPhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('file-name').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('photo-preview');
+    const ph  = document.getElementById('photo-placeholder');
+    img.src = e.target.result;
+    img.style.display = 'block';
+    if (ph) ph.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+  document.getElementById('drop-label').style.borderColor = '#c9a84c';
 }
 </script>
 

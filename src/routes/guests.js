@@ -10,7 +10,9 @@ router.use(requireAdmin);
 function pdfToken(guest) { return guest.qr_hmac.slice(0, 16); }
 
 function _waLink(phone, guest, settings) {
+  // Le numéro est déjà en format international depuis le formulaire (ex: 2250788575161)
   const num = phone.replace(/[^0-9]/g, '');
+
   const pdfUrl = `${config.APP_BASE_URL}/inscription/carte/${guest.id}/${pdfToken(guest)}`;
   const couple = (settings.groom_name && settings.bride_name)
     ? `${settings.groom_name} & ${settings.bride_name}`

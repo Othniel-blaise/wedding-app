@@ -64,6 +64,17 @@
       font-size: .75rem; font-weight: 700; text-transform: uppercase;
       letter-spacing: .08em; color: var(--muted); margin-bottom: .85rem;
     }
+    /* Champ téléphone avec indicatif */
+    .phone-wrap {
+      display: flex; gap: .5rem;
+    }
+    .phone-wrap select {
+      width: auto; min-width: 130px; flex-shrink: 0;
+      padding: .6rem .6rem;
+    }
+    .phone-wrap input {
+      flex: 1;
+    }
     .btn-submit {
       width: 100%; padding: .8rem;
       background: var(--gold); color: #fff;
@@ -72,7 +83,12 @@
       margin-top: .5rem; transition: opacity .15s;
     }
     .btn-submit:hover { opacity: .88; }
-    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) {
+      .row { grid-template-columns: 1fr; }
+      .card { padding: 1.75rem 1.25rem; }
+      .phone-wrap { flex-direction: column; }
+      .phone-wrap select { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -139,17 +155,52 @@
     <hr class="divider">
     <p class="section-title">Contact <span style="font-weight:400;text-transform:none;letter-spacing:0;">(optionnel)</span></p>
 
-    <div class="row">
-      <div class="field">
-        <label class="field-label" for="whatsapp">WhatsApp</label>
-        <input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel"
-          placeholder="+33 6 00 00 00 00" value="<%= data.whatsapp || '' %>">
+    <div class="field">
+      <label class="field-label" for="whatsapp_local">WhatsApp</label>
+      <div class="phone-wrap">
+        <select name="whatsapp_cc" id="whatsapp_cc">
+          <optgroup label="Afrique de l'Ouest">
+            <option value="225" <%= (data.whatsapp_cc||'225')==='225'?'selected':'' %>>🇨🇮 +225 Côte d'Ivoire</option>
+            <option value="221" <%= (data.whatsapp_cc||'')==='221'?'selected':'' %>>🇸🇳 +221 Sénégal</option>
+            <option value="223" <%= (data.whatsapp_cc||'')==='223'?'selected':'' %>>🇲🇱 +223 Mali</option>
+            <option value="226" <%= (data.whatsapp_cc||'')==='226'?'selected':'' %>>🇧🇫 +226 Burkina Faso</option>
+            <option value="227" <%= (data.whatsapp_cc||'')==='227'?'selected':'' %>>🇳🇪 +227 Niger</option>
+            <option value="228" <%= (data.whatsapp_cc||'')==='228'?'selected':'' %>>🇹🇬 +228 Togo</option>
+            <option value="229" <%= (data.whatsapp_cc||'')==='229'?'selected':'' %>>🇧🇯 +229 Bénin</option>
+            <option value="224" <%= (data.whatsapp_cc||'')==='224'?'selected':'' %>>🇬🇳 +224 Guinée</option>
+            <option value="245" <%= (data.whatsapp_cc||'')==='245'?'selected':'' %>>🇬🇼 +245 Guinée-Bissau</option>
+            <option value="234" <%= (data.whatsapp_cc||'')==='234'?'selected':'' %>>🇳🇬 +234 Nigeria</option>
+            <option value="233" <%= (data.whatsapp_cc||'')==='233'?'selected':'' %>>🇬🇭 +233 Ghana</option>
+          </optgroup>
+          <optgroup label="Afrique Centrale">
+            <option value="237" <%= (data.whatsapp_cc||'')==='237'?'selected':'' %>>🇨🇲 +237 Cameroun</option>
+            <option value="241" <%= (data.whatsapp_cc||'')==='241'?'selected':'' %>>🇬🇦 +241 Gabon</option>
+            <option value="242" <%= (data.whatsapp_cc||'')==='242'?'selected':'' %>>🇨🇬 +242 Congo</option>
+            <option value="243" <%= (data.whatsapp_cc||'')==='243'?'selected':'' %>>🇨🇩 +243 RD Congo</option>
+          </optgroup>
+          <optgroup label="Europe">
+            <option value="33"  <%= (data.whatsapp_cc||'')==='33' ?'selected':'' %>>🇫🇷 +33  France</option>
+            <option value="32"  <%= (data.whatsapp_cc||'')==='32' ?'selected':'' %>>🇧🇪 +32  Belgique</option>
+            <option value="41"  <%= (data.whatsapp_cc||'')==='41' ?'selected':'' %>>🇨🇭 +41  Suisse</option>
+          </optgroup>
+          <optgroup label="Autres">
+            <option value="1"   <%= (data.whatsapp_cc||'')==='1'  ?'selected':'' %>>🇺🇸 +1   USA / Canada</option>
+            <option value="212" <%= (data.whatsapp_cc||'')==='212'?'selected':'' %>>🇲🇦 +212 Maroc</option>
+            <option value="213" <%= (data.whatsapp_cc||'')==='213'?'selected':'' %>>🇩🇿 +213 Algérie</option>
+            <option value="216" <%= (data.whatsapp_cc||'')==='216'?'selected':'' %>>🇹🇳 +216 Tunisie</option>
+          </optgroup>
+        </select>
+        <input id="whatsapp_local" name="whatsapp_local" type="tel"
+          placeholder="07 88 57 51 61"
+          value="<%= data.whatsapp_local || '' %>">
       </div>
-      <div class="field">
-        <label class="field-label" for="email">E-mail</label>
-        <input id="email" name="email" type="email" autocomplete="email"
-          placeholder="nom@exemple.com" value="<%= data.email || '' %>">
-      </div>
+      <p style="font-size:.75rem;color:#aaa;margin-top:.3rem;">Saisissez votre numéro local (avec ou sans le 0 initial).</p>
+    </div>
+
+    <div class="field">
+      <label class="field-label" for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email"
+        placeholder="nom@exemple.com" value="<%= data.email || '' %>">
     </div>
 
     <button type="submit" class="btn-submit">Confirmer ma présence →</button>
@@ -158,7 +209,6 @@
 </div>
 
 <script>
-  // Bordure dorée sur le label du côté sélectionné
   function updateSideBorder() {
     ['marie', 'mariee'].forEach(v => {
       const radio = document.querySelector(`input[name="family_side"][value="${v}"]`);

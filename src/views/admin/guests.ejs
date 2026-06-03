@@ -1,17 +1,21 @@
 <%- include('../partials/head', { title: 'Inscrits' }) %>
 <style>
+  /* ── Filtres ── */
   .filter-tab {
     padding: .4rem 1.1rem; border-radius: 20px; font-size: .85rem; font-weight: 600;
     text-decoration: none; border: 1.5px solid #e8e0d5; color: #6b6b6b;
-    transition: all .15s;
+    transition: all .15s; white-space: nowrap;
   }
   .filter-tab.active  { background: #a07830; border-color: #a07830; color: #fff; }
   .filter-tab:hover:not(.active) { border-color: #c9a84c; color: #a07830; }
 
+  /* ── Tableau desktop ── */
   table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-  th { background: #faf8f5; padding: .65rem 1rem; text-align: left;
-       font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;
-       color: #6b6b6b; border-bottom: 1px solid #e8e0d5; white-space: nowrap; }
+  th {
+    background: #faf8f5; padding: .65rem 1rem; text-align: left;
+    font-size: .75rem; text-transform: uppercase; letter-spacing: .05em;
+    color: #6b6b6b; border-bottom: 1px solid #e8e0d5; white-space: nowrap;
+  }
   td { padding: .75rem 1rem; border-bottom: 1px solid #f5f1eb; vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
   tr:hover td { background: #fdf9f4; }
@@ -39,27 +43,55 @@
 
   .empty { text-align: center; padding: 3rem 1rem; color: #6b6b6b; }
   .ref   { font-size: .75rem; color: #bbb; font-family: monospace; }
+
+  /* ── Cartes mobile ── */
+  .guest-cards { display: none; flex-direction: column; gap: .85rem; }
+  .guest-card {
+    background: #fff; border: 1px solid #e8e0d5; border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+  .guest-card .gc-name { font-size: 1rem; font-weight: 700; color: #2c2c2c; margin-bottom: .3rem; }
+  .guest-card .gc-meta {
+    font-size: .8rem; color: #6b6b6b; display: flex; gap: .6rem;
+    flex-wrap: wrap; margin-bottom: .65rem; align-items: center;
+  }
+  .guest-card .gc-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  /* ── Nav responsive ── */
+  .nav-links { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; font-size: .88rem; }
+
+  @media (max-width: 720px) {
+    .table-wrap { display: none !important; }
+    .guest-cards { display: flex; }
+    nav { flex-wrap: wrap; gap: .5rem; padding: .65rem 1rem; }
+    nav .brand { font-size: .95rem; }
+    .nav-links { gap: .4rem; font-size: .82rem; }
+    .filters-row { overflow-x: auto; padding-bottom: .25rem; -webkit-overflow-scrolling: touch; }
+    .filters-row::-webkit-scrollbar { display: none; }
+    .container { padding: 1rem .9rem; }
+    h2 { font-size: 1.1rem !important; }
+  }
 </style>
 
 <nav>
   <span class="brand">💍 Invitations Mariage</span>
-  <div class="nav-right">
+  <div class="nav-links">
     <a href="/admin">Dashboard</a>
+    <a href="/admin/settings">Paramètres</a>
     <span style="color:#ccc;">|</span>
-    <span>Connecté : <strong><%= admin %></strong></span>
+    <strong style="color:#2c2c2c;"><%= admin %></strong>
     <form method="POST" action="/logout" style="margin:0;">
-      <button type="submit" class="btn btn-outline" style="padding:.3rem .9rem;font-size:.85rem;">Déconnexion</button>
+      <button type="submit" class="btn btn-outline" style="padding:.3rem .8rem;font-size:.82rem;">Déco.</button>
     </form>
   </div>
 </nav>
 
 <div class="container">
 
-  <%# En-tête + compteurs %>
-  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.75rem;">
     <div>
       <h2 style="font-size:1.3rem;font-weight:700;">Inscrits</h2>
-      <p style="font-size:.85rem;color:#6b6b6b;margin-top:.2rem;">
+      <p style="font-size:.82rem;color:#6b6b6b;margin-top:.15rem;">
         <%= counts.total %> inscrit<%= counts.total > 1 ? 's' : '' %> —
         <span style="color:#856404;"><%= counts.pending %> en attente</span> ·
         <span style="color:#155724;"><%= counts.approved %> approuvés</span> ·
@@ -68,38 +100,24 @@
     </div>
   </div>
 
-  <%# Filtres %>
-  <div style="display:flex;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap;">
-    <a href="/admin/guests" class="filter-tab <%= filter === 'all'      ? 'active' : '' %>">
-      Tous (<%= counts.total %>)
-    </a>
-    <a href="/admin/guests?filter=pending" class="filter-tab <%= filter === 'pending'  ? 'active' : '' %>">
-      En attente (<%= counts.pending %>)
-    </a>
-    <a href="/admin/guests?filter=approved" class="filter-tab <%= filter === 'approved' ? 'active' : '' %>">
-      Approuvés (<%= counts.approved %>)
-    </a>
-    <a href="/admin/guests?filter=rejected" class="filter-tab <%= filter === 'rejected' ? 'active' : '' %>">
-      Rejetés (<%= counts.rejected %>)
-    </a>
+  <div class="filters-row" style="display:flex;gap:.5rem;margin-bottom:1.25rem;">
+    <a href="/admin/guests"                 class="filter-tab <%= filter==='all'      ?'active':'' %>">Tous (<%= counts.total %>)</a>
+    <a href="/admin/guests?filter=pending"  class="filter-tab <%= filter==='pending'  ?'active':'' %>">Attente (<%= counts.pending %>)</a>
+    <a href="/admin/guests?filter=approved" class="filter-tab <%= filter==='approved' ?'active':'' %>">Approuvés (<%= counts.approved %>)</a>
+    <a href="/admin/guests?filter=rejected" class="filter-tab <%= filter==='rejected' ?'active':'' %>">Rejetés (<%= counts.rejected %>)</a>
   </div>
 
-  <%# Tableau %>
   <% if (guests.length === 0) { %>
     <div class="card empty">Aucun inscrit dans cette catégorie.</div>
   <% } else { %>
-  <div style="background:#fff;border:1px solid #e8e0d5;border-radius:10px;overflow:hidden;overflow-x:auto;">
+
+  <%# ── Tableau desktop ── %>
+  <div class="table-wrap" style="background:#fff;border:1px solid #e8e0d5;border-radius:10px;overflow:hidden;overflow-x:auto;">
     <table>
       <thead>
         <tr>
-          <th>Réf.</th>
-          <th>Nom</th>
-          <th>Côté</th>
-          <th>WhatsApp</th>
-          <th>E-mail</th>
-          <th>Inscrit le</th>
-          <th>Statut</th>
-          <th>Actions</th>
+          <th>Réf.</th><th>Nom</th><th>Côté</th><th>WhatsApp</th>
+          <th>E-mail</th><th>Inscrit le</th><th>Statut</th><th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -116,52 +134,37 @@
               <span class="badge badge-ok" style="margin-left:.4rem;font-size:.7rem;">Entrée ✓</span>
             <% } %>
           </td>
-          <td style="white-space:nowrap;color:#6b6b6b;">
-            <%= g.family_side === 'marie' ? 'Marié' : 'Mariée' %>
-          </td>
-          <td style="color:#6b6b6b;"><%= g.whatsapp || '—' %></td>
+          <td style="white-space:nowrap;color:#6b6b6b;"><%= g.family_side === 'marie' ? 'Marié' : 'Mariée' %></td>
+          <td style="color:#6b6b6b;"><%= g.whatsapp ? '+' + g.whatsapp : '—' %></td>
           <td style="color:#6b6b6b;font-size:.82rem;"><%= g.email || '—' %></td>
           <td style="white-space:nowrap;color:#6b6b6b;font-size:.82rem;">
             <%= regDate.toLocaleDateString('fr-FR') %>
             <br><span style="color:#bbb;"><%= regDate.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) %></span>
           </td>
-          <td>
-            <span class="badge <%= statusClass %>"><%= statusLabel %></span>
-          </td>
+          <td><span class="badge <%= statusClass %>"><%= statusLabel %></span></td>
           <td>
             <div class="actions">
-
-              <%# Approuver / Rejeter / Réinitialiser %>
               <% if (g.approved !== 1) { %>
               <form method="POST" action="/admin/guests/<%= g.id %>/approve" style="margin:0;">
-                <button type="submit" class="btn-sm btn-approve" title="Approuver">✓ Approuver</button>
+                <button type="submit" class="btn-sm btn-approve">✓ Approuver</button>
               </form>
               <% } %>
               <% if (g.approved !== -1) { %>
               <form method="POST" action="/admin/guests/<%= g.id %>/reject" style="margin:0;">
-                <button type="submit" class="btn-sm btn-reject" title="Rejeter">✕ Rejeter</button>
+                <button type="submit" class="btn-sm btn-reject">✕ Rejeter</button>
               </form>
               <% } %>
               <% if (g.approved !== 0) { %>
               <form method="POST" action="/admin/guests/<%= g.id %>/reset" style="margin:0;">
-                <button type="submit" class="btn-sm btn-reset" title="Remettre en attente">↺</button>
+                <button type="submit" class="btn-sm btn-reset">↺</button>
               </form>
               <% } %>
-
-              <%# PDF + WhatsApp désactivés si rejeté %>
               <% if (g.approved !== -1) { %>
-              <a href="/inscription/carte/<%= g.id %>/<%= pdfToken(g) %>"
-                 target="_blank" class="btn-sm btn-pdf" title="Voir le PDF">
-                📄 PDF
-              </a>
+              <a href="/inscription/carte/<%= g.id %>/<%= pdfToken(g) %>" target="_blank" class="btn-sm btn-pdf">📄 PDF</a>
               <% if (g.whatsapp) { %>
-              <a href="<%= waLink(g.whatsapp, g) %>" target="_blank"
-                 class="btn-sm btn-wa" title="Envoyer sur WhatsApp">
-                💬 WhatsApp
-              </a>
+              <a href="<%= waLink(g.whatsapp, g) %>" target="_blank" class="btn-sm btn-wa">💬 WhatsApp</a>
               <% } %>
               <% } %>
-
             </div>
           </td>
         </tr>
@@ -169,8 +172,53 @@
       </tbody>
     </table>
   </div>
-  <% } %>
 
+  <%# ── Cartes mobile ── %>
+  <div class="guest-cards">
+    <% guests.forEach(g => {
+      const statusLabel = g.approved === 1 ? 'Approuvé' : g.approved === -1 ? 'Rejeté' : 'En attente';
+      const statusClass = g.approved === 1 ? 'badge-approved' : g.approved === -1 ? 'badge-rejected' : 'badge-pending';
+    %>
+    <div class="guest-card">
+      <div class="gc-name">
+        <%= g.civility %> <%= g.first_name %> <%= g.last_name %>
+        <% if (g.status === 'validated') { %>
+          <span class="badge badge-ok" style="font-size:.7rem;margin-left:.3rem;">Entrée ✓</span>
+        <% } %>
+      </div>
+      <div class="gc-meta">
+        <span><%= g.family_side === 'marie' ? 'Côté marié' : 'Côté mariée' %></span>
+        <span class="badge <%= statusClass %>"><%= statusLabel %></span>
+        <% if (g.whatsapp) { %><span>📱 +<%= g.whatsapp %></span><% } %>
+      </div>
+      <div class="gc-actions">
+        <% if (g.approved !== 1) { %>
+        <form method="POST" action="/admin/guests/<%= g.id %>/approve" style="margin:0;">
+          <button type="submit" class="btn-sm btn-approve">✓ Approuver</button>
+        </form>
+        <% } %>
+        <% if (g.approved !== -1) { %>
+        <form method="POST" action="/admin/guests/<%= g.id %>/reject" style="margin:0;">
+          <button type="submit" class="btn-sm btn-reject">✕ Rejeter</button>
+        </form>
+        <% } %>
+        <% if (g.approved !== 0) { %>
+        <form method="POST" action="/admin/guests/<%= g.id %>/reset" style="margin:0;">
+          <button type="submit" class="btn-sm btn-reset">↺ Attente</button>
+        </form>
+        <% } %>
+        <% if (g.approved !== -1) { %>
+        <a href="/inscription/carte/<%= g.id %>/<%= pdfToken(g) %>" target="_blank" class="btn-sm btn-pdf">📄 PDF</a>
+        <% if (g.whatsapp) { %>
+        <a href="<%= waLink(g.whatsapp, g) %>" target="_blank" class="btn-sm btn-wa">💬 WhatsApp</a>
+        <% } %>
+        <% } %>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+
+  <% } %>
 </div>
 
 </body>

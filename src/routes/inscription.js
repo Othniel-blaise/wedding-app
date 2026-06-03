@@ -1,7 +1,10 @@
 const express = require('express');
+const path    = require('path');
+const fs      = require('fs');
 const { getDb, getSettings } = require('../db/init');
 const { generateQRHmac } = require('../lib/qr');
 const { generateInvitationPDF } = require('../lib/pdf');
+const config = require('../config');
 
 const router = express.Router();
 
@@ -41,7 +44,13 @@ router.get('/carte/:guestId/:token', async (req, res) => {
   }
 
   try {
-    const pdf = await generateInvitationPDF(guest, getSettings(db));
+    const settings = getSettings(db);
+    let photoBuffer = null;
+    if (settings.photo_filename) {
+      const p = path.join(path.dirname(path.resolve(config.DB_PATH)), settings.photo_filename);
+      if (fs.existsSync(p)) photoBuffer = fs.readFileSync(p);
+    }
+    const pdf = await generateInvitationPDF(guest, settings, photoBuffer);
 
     const filename = `invitation-${guest.first_name}-${guest.last_name}.pdf`
       .normalize('NFD')
@@ -71,8 +80,17 @@ router.post('/', (req, res) => {
     return res.render('inscription/form', { errors, data: req.body });
   }
 
-  const { civility, first_name, last_name, family_side, whatsapp, email } = req.body;
+  const { civility, first_name, last_name, family_side, email } = req.body;
   const db = getDb();
+
+  // Combine indicatif pays + numéro local → format international (ex: 2250788575161)
+  let whatsapp = null;
+  const localRaw = (req.body.whatsapp_local || '').trim().replace(/[^0-9]/g, '');
+  if (localRaw) {
+    const cc = (req.body.whatsapp_cc || '225').replace(/[^0-9]/g, '');
+    const local = localRaw.startsWith('0') ? localRaw.slice(1) : localRaw;
+    whatsapp = cc + local;
+  }
 
   const guestId = db.transaction(() => {
     const registered_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
@@ -85,8 +103,8 @@ router.post('/', (req, res) => {
       first_name.trim(),
       last_name.trim(),
       family_side,
-      whatsapp?.trim() || null,
-      email?.trim()    || null,
+      whatsapp,
+      email?.trim() || null,
       registered_at
     );
 
