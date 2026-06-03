@@ -56,9 +56,7 @@
   <p class="name"><%= guest.civility %> <%= guest.first_name %> <%= guest.last_name %></p>
   <span class="side">Côté <%= guest.family_side === 'marie' ? 'marié' : 'mariée' %></span>
 
-  <a href="/inscription/carte/<%= guest.id %>/<%= pdfToken %>" class="btn-download">
-    Télécharger ma carte d'invitation (PDF)
-  </a>
+  
 
   <div class="info-box">
     <strong style="color:#2c2c2c;">Votre carte contient votre QR code personnel</strong><br>
